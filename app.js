@@ -9,7 +9,7 @@ var CONFIG = {
   eventName: "Aura & Chakra Activation",
 
   // Image paths (upload the images to the same folder, e.g. images/logo.png)
-  logo: "",        // e.g. "images/logo.png"
+  logo: "https://yogmantra.co.in/assets/web/images/logo.png",
   portrait: "images/acharya.webp",
 
   // YouTube videos: paste the video link or ID, plus an optional caption
