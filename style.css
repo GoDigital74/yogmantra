@@ -140,7 +140,7 @@ dialog .close{position:absolute;top:-46px;right:0;width:40px;height:40px;border-
   body{padding-bottom:74px}
   .sticky{display:block;position:fixed;left:12px;right:12px;bottom:12px;z-index:40;text-align:center;text-decoration:none;font-weight:600;font-size:17px;color:var(--deep);padding:16px;border-radius:999px;background:linear-gradient(135deg,var(--gold-l),var(--gold));box-shadow:0 10px 30px rgba(0,0,0,.3);transition:opacity .25s,transform .25s}
   .sticky.hide{opacity:0;transform:translateY(20px);pointer-events:none}
-  dialog .close{top:-48px}
+  dialog .close{top:10px;right:10px;z-index:2;box-shadow:0 2px 8px rgba(0,0,0,.25)}
 }
 
 /* certificates marquee (right to left) */
@@ -176,3 +176,9 @@ dialog .close{position:absolute;top:-46px;right:0;width:40px;height:40px;border-
 .fbottom{border-top:1px solid rgba(243,215,150,.15);text-align:center;padding:18px 22px;font-size:13px;color:#a89bbb}
 @media (max-width:800px){.fgrid{grid-template-columns:1fr 1fr;gap:30px}.fbrand{grid-column:1/-1}}
 @media (max-width:680px){.fgrid{padding-top:40px;padding-bottom:28px}}
+
+/* WhatsApp join button after payment */
+.wa-note{margin-top:14px;color:var(--ink)!important}
+.wa-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;margin-top:12px;background:#25d366;color:#fff;font-weight:600;font-size:17px;text-decoration:none;padding:15px 28px;border-radius:999px;box-shadow:0 10px 24px rgba(37,211,102,.35)}
+.wa-btn:hover{background:#1ebe5a}
+.wa-small{font-size:13px;margin-top:12px}

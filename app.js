@@ -3,8 +3,11 @@
 var CONFIG = {
   // Razorpay LIVE key id from the client's Razorpay dashboard (starts with "rzp_live_").
   // Leave empty until you have it; the button will show a "booking opens soon" message.
-  razorpayKey: "",
+  razorpayKey: "rzp_live_SV2ixZNiBzFkCN",
   amountRupees: 48,
+
+  // WhatsApp group invite link shown right after a successful payment
+  whatsappGroup: "",
   businessName: "Yog Mantra",
   eventName: "Aura & Chakra Activation",
 
@@ -148,7 +151,11 @@ var CONFIG = {
         handler: function (res) {
           btn.disabled = false; form.reset();
           say("Payment successful! Your seat is reserved.", "ok");
-          openDialog('<div class="msg"><h2>Seat reserved 🙏</h2><p>Thank you, ' + esc(name) + '. Your payment was successful.<br>Payment ID: <b>' + esc(res.razorpay_payment_id) + '</b><br>Batch details will be shared on your email and phone.</p></div>');
+          var wa = CONFIG.whatsappGroup;
+          openDialog('<div class="msg"><h2>Seat reserved 🙏</h2><p>Thank you, ' + esc(name) + '. Your payment was successful.<br>Payment ID: <b>' + esc(res.razorpay_payment_id) + '</b></p>' +
+            (wa ? '<p class="wa-note">Join the WhatsApp group for class updates and the joining link:</p><a class="wa-btn" href="' + esc(wa) + '" target="_blank" rel="noopener">Join WhatsApp Group</a><p class="wa-small">Opening WhatsApp in a moment… Please take a screenshot of this page for your records.</p>'
+                : '<p>Batch details will be shared on your email and phone.</p>') + '</div>');
+          if (wa) setTimeout(function () { window.location.href = wa; }, 3500);
         },
         modal: { ondismiss: function () { btn.disabled = false; say("Payment cancelled. You can try again.", "err"); } }
       });
