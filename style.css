@@ -155,3 +155,6 @@ dialog .close{position:absolute;top:-46px;right:0;width:40px;height:40px;border-
 .cert .cap{font-size:13px;line-height:1.35;color:var(--ink);font-weight:500;padding:0 4px 4px;white-space:normal}
 @media (max-width:680px){.cert img{height:170px}.cert .cap{font-size:12px}#videos{grid-template-columns:1fr 1fr;gap:12px}#videos .cap{padding:10px 12px;font-size:13px}#videos .play{width:46px;height:46px;top:calc(50% - 18px)}#videos .play::after{border-left-width:15px;border-top-width:9px;border-bottom-width:9px;margin-left:4px}}
 @media (prefers-reduced-motion:reduce){.marquee{overflow-x:auto}.marquee .track{animation:none}}
+
+#videos{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:1020px){#videos{grid-template-columns:repeat(2,minmax(0,1fr))}}
