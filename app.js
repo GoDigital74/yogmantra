@@ -1,1 +1,150 @@
-var CONFIG={razorpayKey:"",amountRupees:48,businessName:"Yog Mantra",eventName:"Aura & Chakra Activation",logo:"",portrait:"",videos:[],certificates:[]};!function(){var e=function(e,t){return(t||document).querySelector(e)},t=e("dialog"),n=e("#content");function a(e){var t=document.createElement("div");return t.textContent=null==e?"":String(e),t.innerHTML}function i(e){n.innerHTML=e,"function"==typeof t.showModal?t.showModal():t.setAttribute("open","")}function r(){n.innerHTML="",t.open&&t.close()}e(".close",t).addEventListener("click",r),t.addEventListener("click",function(e){e.target===t&&r()}),t.addEventListener("close",function(){n.innerHTML=""});var o=e(".logo");CONFIG.logo?(o.classList.add("has-img"),o.style.backgroundImage="url('"+CONFIG.logo+"')"):o.innerHTML='<span class="mark"><i></i></span><span><b>Yog Mantra</b><small>The Secret of Oneness</small></span>';var s=e(".portrait");function l(e){if(!e)return"";var t=String(e).match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([\w-]{11})/);return t?t[1]:/^[\w-]{11}$/.test(e)?e:""}s.innerHTML="<span>ॐ</span>",CONFIG.portrait&&(s.classList.add("has-img"),s.style.backgroundImage="url('"+CONFIG.portrait+"')",s.setAttribute("aria-label","Acharya Yogeeta Chandra"));var c=e("#videos"),u=CONFIG.videos.map(function(e){return{id:l(e.url||e),title:e.title||""}}).filter(function(e){return e.id});u.length||(c.closest("section").hidden=!0),u.forEach(function(e){var t=document.createElement("button");t.type="button",t.setAttribute("aria-label","Play video"+(e.title?": "+e.title:"")),t.innerHTML='<img loading="lazy" alt="" src="https://i.ytimg.com/vi/'+e.id+'/hqdefault.jpg"><span class="play"></span><span class="cap">'+a(e.title||"Watch on YouTube")+"</span>",t.addEventListener("click",function(){i('<iframe src="https://www.youtube-nocookie.com/embed/'+e.id+'?autoplay=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen title="'+a(e.title||"Video")+'"></iframe>')}),c.appendChild(t)});var d=e("#certs"),p=CONFIG.certificates.filter(function(e){return e&&e.src});p.length||(d.closest("section").hidden=!0),p.forEach(function(e){var t=document.createElement("button");t.type="button",t.setAttribute("aria-label","View certificate"+(e.title?": "+e.title:"")),t.innerHTML='<img loading="lazy" alt="'+a(e.title)+'" src="'+a(e.src)+'">'+(e.title?'<span class="cap">'+a(e.title)+"</span>":""),t.addEventListener("click",function(){i('<img alt="'+a(e.title)+'" src="'+a(e.src)+'">')}),d.appendChild(t)});var m=e(".sticky"),y=e("#book");"IntersectionObserver"in window&&new IntersectionObserver(function(e){m.classList.toggle("hide",e[0].isIntersecting)},{threshold:.25}).observe(y);var f=e("output",y),h=e(".pay",y);function v(e,t){f.textContent=e,f.className=t||""}y.addEventListener("submit",function(e){if(e.preventDefault(),y.checkValidity()){var t=y.fullname.value.trim(),n=y.email.value.trim(),r=y.phone.value.trim();CONFIG.razorpayKey?(h.disabled=!0,v("Opening secure payment…"),new Promise(function(e,t){if(window.Razorpay)return e();var n=document.createElement("script");n.src="https://checkout.razorpay.com/v1/checkout.js",n.onload=e,n.onerror=function(){t(new Error("load"))},document.head.appendChild(n)}).then(function(){var e=new window.Razorpay({key:CONFIG.razorpayKey,amount:Math.round(100*CONFIG.amountRupees),currency:"INR",name:CONFIG.businessName,description:CONFIG.eventName+" – seat booking",prefill:{name:t,email:n,contact:"+91"+r},notes:{name:t,email:n,phone:r,event:CONFIG.eventName},theme:{color:"#2a1747"},handler:function(e){h.disabled=!1,y.reset(),v("Payment successful! Your seat is reserved.","ok"),i('<div class="msg"><h2>Seat reserved 🙏</h2><p>Thank you, '+a(t)+". Your payment was successful.<br>Payment ID: <b>"+a(e.razorpay_payment_id)+"</b><br>Batch details will be shared on your email and phone.</p></div>")},modal:{ondismiss:function(){h.disabled=!1,v("Payment cancelled. You can try again.","err")}}});e.on("payment.failed",function(e){h.disabled=!1,v("Payment failed: "+(e.error&&e.error.description||"please try again."),"err")}),e.open()}).catch(function(){h.disabled=!1,v("Couldn't load the payment window. Check your internet and try again.","err")})):v("Online booking opens shortly. Please try again in a little while.","err")}else y.reportValidity()})}();
+/* ================== EDIT HERE ==================
+   Fill these in when the client sends the details. */
+var CONFIG = {
+  // Razorpay LIVE key id from the client's Razorpay dashboard (starts with "rzp_live_").
+  // Leave empty until you have it; the button will show a "booking opens soon" message.
+  razorpayKey: "",
+  amountRupees: 48,
+  businessName: "Yog Mantra",
+  eventName: "Aura & Chakra Activation",
+
+  // Image paths (upload the images to the same folder, e.g. images/logo.png)
+  logo: "",        // e.g. "images/logo.png"
+  portrait: "images/acharya.webp",
+
+  // YouTube videos: paste the video link or ID, plus an optional caption
+  videos: [
+    // { url: "https://www.youtube.com/watch?v=XXXXXXXXXXX", title: "Chakra meditation" },
+  ],
+
+  // Certificate images
+  certificates: [
+    // { src: "images/cert1.jpg", title: "Yoga certification" },
+  ]
+};
+/* ================================================ */
+
+(function () {
+  var $ = function (s, el) { return (el || document).querySelector(s); };
+  var dlg = $("dialog"), content = $("#content");
+
+  function esc(s) { var d = document.createElement("div"); d.textContent = s == null ? "" : String(s); return d.innerHTML; }
+  function openDialog(html) {
+    content.innerHTML = html;
+    if (typeof dlg.showModal === "function") dlg.showModal(); else dlg.setAttribute("open", "");
+  }
+  function closeDialog() { content.innerHTML = ""; if (dlg.open) dlg.close(); }
+  $(".close", dlg).addEventListener("click", closeDialog);
+  dlg.addEventListener("click", function (e) { if (e.target === dlg) closeDialog(); });
+  dlg.addEventListener("close", function () { content.innerHTML = ""; });
+
+  /* ---- logo ---- */
+  var logo = $(".logo");
+  if (CONFIG.logo) {
+    logo.classList.add("has-img");
+    logo.style.backgroundImage = "url('" + CONFIG.logo + "')";
+  } else {
+    logo.innerHTML = '<span class="mark"><i></i></span><span><b>Yog Mantra</b><small>The Secret of Oneness</small></span>';
+  }
+
+  /* ---- portrait ---- */
+  var portrait = $(".portrait");
+  portrait.innerHTML = "<span>ॐ</span>";
+  if (CONFIG.portrait) {
+    portrait.classList.add("has-img");
+    portrait.innerHTML = '<img src="' + esc(CONFIG.portrait) + '" alt="Acharya Yogeeta Chandra" width="640" height="800" fetchpriority="high">';
+    portrait.setAttribute("aria-label", "Acharya Yogeeta Chandra");
+  }
+
+  /* ---- YouTube videos ---- */
+  function ytId(u) {
+    if (!u) return "";
+    var m = String(u).match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([\w-]{11})/);
+    return m ? m[1] : (/^[\w-]{11}$/.test(u) ? u : "");
+  }
+  var vRow = $("#videos");
+  var vids = CONFIG.videos.map(function (v) { return { id: ytId(v.url || v), title: v.title || "" }; }).filter(function (v) { return v.id; });
+  if (!vids.length) { vRow.closest("section").hidden = true; }
+  vids.forEach(function (v) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.setAttribute("aria-label", "Play video" + (v.title ? ": " + v.title : ""));
+    b.innerHTML = '<img loading="lazy" alt="" src="https://i.ytimg.com/vi/' + v.id + '/hqdefault.jpg"><span class="play"></span><span class="cap">' + esc(v.title || "Watch on YouTube") + "</span>";
+    b.addEventListener("click", function () {
+      openDialog('<iframe src="https://www.youtube-nocookie.com/embed/' + v.id + '?autoplay=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen title="' + esc(v.title || "Video") + '"></iframe>');
+    });
+    vRow.appendChild(b);
+  });
+
+  /* ---- certificates ---- */
+  var cRow = $("#certs");
+  var certs = CONFIG.certificates.filter(function (c) { return c && c.src; });
+  if (!certs.length) { cRow.closest("section").hidden = true; }
+  certs.forEach(function (c) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.setAttribute("aria-label", "View certificate" + (c.title ? ": " + c.title : ""));
+    b.innerHTML = '<img loading="lazy" alt="' + esc(c.title) + '" src="' + esc(c.src) + '">' + (c.title ? '<span class="cap">' + esc(c.title) + "</span>" : "");
+    b.addEventListener("click", function () { openDialog('<img alt="' + esc(c.title) + '" src="' + esc(c.src) + '">'); });
+    cRow.appendChild(b);
+  });
+
+  /* ---- sticky mobile button: hide while the form is on screen ---- */
+  var sticky = $(".sticky"), form = $("#book");
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(function (es) { sticky.classList.toggle("hide", es[0].isIntersecting); }, { threshold: .25 }).observe(form);
+  }
+
+  /* ---- booking + Razorpay ---- */
+  var out = $("output", form), btn = $(".pay", form);
+  function say(msg, cls) { out.textContent = msg; out.className = cls || ""; }
+
+  function loadRazorpay() {
+    return new Promise(function (ok, fail) {
+      if (window.Razorpay) return ok();
+      var s = document.createElement("script");
+      s.src = "https://checkout.razorpay.com/v1/checkout.js";
+      s.onload = ok; s.onerror = function () { fail(new Error("load")); };
+      document.head.appendChild(s);
+    });
+  }
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (!form.checkValidity()) { form.reportValidity(); return; }
+    var name = form.fullname.value.trim(), email = form.email.value.trim(), phone = form.phone.value.trim();
+
+    if (!CONFIG.razorpayKey) {
+      say("Online booking opens shortly. Please try again in a little while.", "err");
+      return;
+    }
+
+    btn.disabled = true; say("Opening secure payment…");
+    loadRazorpay().then(function () {
+      var rz = new window.Razorpay({
+        key: CONFIG.razorpayKey,
+        amount: Math.round(CONFIG.amountRupees * 100),
+        currency: "INR",
+        name: CONFIG.businessName,
+        description: CONFIG.eventName + " – seat booking",
+        prefill: { name: name, email: email, contact: "+91" + phone },
+        notes: { name: name, email: email, phone: phone, event: CONFIG.eventName },
+        theme: { color: "#2a1747" },
+        handler: function (res) {
+          btn.disabled = false; form.reset();
+          say("Payment successful! Your seat is reserved.", "ok");
+          openDialog('<div class="msg"><h2>Seat reserved 🙏</h2><p>Thank you, ' + esc(name) + '. Your payment was successful.<br>Payment ID: <b>' + esc(res.razorpay_payment_id) + '</b><br>Batch details will be shared on your email and phone.</p></div>');
+        },
+        modal: { ondismiss: function () { btn.disabled = false; say("Payment cancelled. You can try again.", "err"); } }
+      });
+      rz.on("payment.failed", function (r) {
+        btn.disabled = false;
+        say("Payment failed: " + ((r.error && r.error.description) || "please try again."), "err");
+      });
+      rz.open();
+    }).catch(function () {
+      btn.disabled = false;
+      say("Couldn't load the payment window. Check your internet and try again.", "err");
+    });
+  });
+})();
