@@ -14,12 +14,20 @@ var CONFIG = {
 
   // YouTube videos: paste the video link or ID, plus an optional caption
   videos: [
-    // { url: "https://www.youtube.com/watch?v=XXXXXXXXXXX", title: "Chakra meditation" },
+    { url: "https://youtu.be/tCzZ7akdz7Q", title: "Student testimonial" },
+    { url: "https://youtu.be/H_KqRKcqnqU", title: "Student testimonial" },
+    { url: "https://youtu.be/sxPhLDojVgM", title: "Student testimonial" },
+    { url: "https://youtu.be/2eUhI5xNfJM", title: "Student testimonial" }
   ],
 
-  // Certificate images
+  // Certificate images (scroll right to left)
   certificates: [
-    // { src: "images/cert1.jpg", title: "Yoga certification" },
+    { src: "images/certs/jyotish-visharada.webp", title: "Jyotish Visharada – Indian Council of Astrological Sciences" },
+    { src: "images/certs/clinical-hypnotherapy.webp", title: "Advanced Diploma in Clinical Hypnotherapy – Blessings School of Hypnosis" },
+    { src: "images/certs/advanced-pranic-healing.webp", title: "Advanced Pranic Healing – World Pranic Healing Foundation" },
+    { src: "images/certs/jyotish-samman-2019.webp", title: "Vishisht Jyotish Samman 2019 – Saptrishi Jyotish Vidya Sansthan" },
+    { src: "images/certs/pranic-psychotherapy.webp", title: "Pranic Psychotherapy – World Pranic Healing Foundation" },
+    { src: "images/certs/oneness-higher-soul.webp", title: "Achieving Oneness with the Higher Soul – World Pranic Healing Foundation" }
   ]
 };
 /* ================================================ */
@@ -76,18 +84,29 @@ var CONFIG = {
     vRow.appendChild(b);
   });
 
-  /* ---- certificates ---- */
+  /* ---- certificates: auto-scrolling strip, right to left ---- */
   var cRow = $("#certs");
   var certs = CONFIG.certificates.filter(function (c) { return c && c.src; });
   if (!certs.length) { cRow.closest("section").hidden = true; }
-  certs.forEach(function (c) {
-    var b = document.createElement("button");
-    b.type = "button";
-    b.setAttribute("aria-label", "View certificate" + (c.title ? ": " + c.title : ""));
-    b.innerHTML = '<img loading="lazy" alt="' + esc(c.title) + '" src="' + esc(c.src) + '">' + (c.title ? '<span class="cap">' + esc(c.title) + "</span>" : "");
-    b.addEventListener("click", function () { openDialog('<img alt="' + esc(c.title) + '" src="' + esc(c.src) + '">'); });
-    cRow.appendChild(b);
-  });
+  else {
+    cRow.className = "marquee";
+    var track = document.createElement("div");
+    track.className = "track";
+    function addCert(c, clone) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "cert";
+      if (clone) { b.setAttribute("aria-hidden", "true"); b.tabIndex = -1; }
+      else b.setAttribute("aria-label", "View certificate: " + c.title);
+      b.innerHTML = '<img loading="lazy" alt="' + (clone ? "" : esc(c.title)) + '" src="' + esc(c.src) + '"><span class="cap">' + esc(c.title) + "</span>";
+      b.addEventListener("click", function () { openDialog('<img alt="' + esc(c.title) + '" src="' + esc(c.src) + '">'); });
+      track.appendChild(b);
+    }
+    certs.forEach(function (c) { addCert(c, false); });
+    certs.forEach(function (c) { addCert(c, true); }); // second copy for a seamless loop
+    track.style.animationDuration = (certs.length * 7) + "s";
+    cRow.appendChild(track);
+  }
 
   /* ---- sticky mobile button: hide while the form is on screen ---- */
   var sticky = $(".sticky"), form = $("#book");
