@@ -74,14 +74,10 @@ var CONFIG = {
   var vids = CONFIG.videos.map(function (v) { return { id: ytId(v.url || v), title: v.title || "" }; }).filter(function (v) { return v.id; });
   if (!vids.length) { vRow.closest("section").hidden = true; }
   vids.forEach(function (v) {
-    var b = document.createElement("button");
-    b.type = "button";
-    b.setAttribute("aria-label", "Play video" + (v.title ? ": " + v.title : ""));
-    b.innerHTML = '<img loading="lazy" alt="" src="https://i.ytimg.com/vi/' + v.id + '/hqdefault.jpg"><span class="play"></span><span class="cap">' + esc(v.title || "Watch on YouTube") + "</span>";
-    b.addEventListener("click", function () {
-      openDialog('<iframe src="https://www.youtube-nocookie.com/embed/' + v.id + '?autoplay=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen title="' + esc(v.title || "Video") + '"></iframe>');
-    });
-    vRow.appendChild(b);
+    var d = document.createElement("div");
+    d.className = "yt";
+    d.innerHTML = '<iframe loading="lazy" src="https://www.youtube.com/embed/' + v.id + '?rel=0" title="' + esc(v.title || "YouTube video") + '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>';
+    vRow.appendChild(d);
   });
 
   /* ---- certificates: auto-scrolling strip, right to left ---- */
