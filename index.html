@@ -12,7 +12,16 @@ const settings = {
   // Razorpay live Key ID (public) and the WhatsApp group shown after payment
   razorpayKey: 'rzp_live_SV2ixZNiBzFkCN',
   amount: 48,
-  whatsappGroup: 'https://chat.whatsapp.com/EZls7u0P2wJAa33RT3acsd',
+  // Webinar batches: the first `day1Limit` paid bookings get batch 1, everyone after gets batch 2
+  day1Limit: 90,
+  batches: {
+    day1: { date: '1st January', link: 'https://chat.whatsapp.com/EZls7u0P2wJAa33RT3acsd' },
+    day2: { date: '2nd January', link: '' }
+  },
+  // Booking counter (+1 on every successful payment)
+  counterHit: 'https://abacus.jasoncameron.dev/hit/godigital-yogmantra/webinar-jan2027-bookings',
+  // Remote override: {"mode":"auto"} = use the counter, "day1"/"day2" = send everyone to that batch
+  switchUrl: 'https://godigital74.github.io/yogmantra/switch.json',
   // YouTube links or IDs, left to right
   videos: ['tCzZ7akdz7Q', 'H_KqRKcqnqU', 'sxPhLDojVgM', '2eUhI5xNfJM'],
   // Optional image paths e.g. 'mentor.webp'. Blank uses preview artwork.
@@ -327,12 +336,30 @@ function loadRazorpay(){
   sc.onload=ok;sc.onerror=fail;document.head.append(sc);
  });
 }
-function paid(name,payId){
+function timed(url,ms){
+ const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);
+ return fetch(url,{cache:'no-store',signal:c.signal}).then(r=>r.json()).finally(()=>clearTimeout(t));
+}
+async function pickBatch(){
+ const B=settings.batches;
+ let mode='auto',count=null;
+ try{mode=(await timed(settings.switchUrl+'?t='+Date.now(),3500)).mode||'auto'}catch(e){}
+ try{count=(await timed(settings.counterHit,4500)).value}catch(e){}
+ let key='day1';
+ if(mode==='day2')key='day2';
+ else if(mode!=='day1'&&typeof count==='number'&&count>settings.day1Limit)key='day2';
+ if(!B[key].link)key='day1';
+ return B[key];
+}
+function paid(name,payId,batch){
+ const link=batch&&batch.link;
  const box=document.createElement('div');box.className='paid';
- box.innerHTML='<h2>Seat reserved 🙏</h2><p>Thank you, '+esc(name)+'. Your payment was successful.</p><p>Payment ID: <strong style="font-size:1em">'+esc(payId)+'</strong></p>'+
-  (settings.whatsappGroup?'<p>Join the WhatsApp group for the webinar link and updates:</p><a class="wa" href="'+esc(settings.whatsappGroup)+'" target="_blank" rel="noopener">Join WhatsApp Group</a><p style="font-size:13px">Opening WhatsApp in a moment… Please keep a screenshot of this page.</p>':'<p>Webinar details will be shared on your email and phone.</p>');
+ box.innerHTML='<h2>Seat reserved 🙏</h2><p>Thank you, '+esc(name)+'. Your payment was successful.</p>'+
+  (batch?'<p style="font-size:1.15em">Your webinar date: <strong style="font-size:1em">'+esc(batch.date)+'</strong></p>':'')+
+  '<p>Payment ID: <strong style="font-size:1em">'+esc(payId)+'</strong></p>'+
+  (link?'<p>Join the WhatsApp group for your batch to get the webinar link and updates:</p><a class="wa" href="'+esc(link)+'" target="_blank" rel="noopener">Join WhatsApp Group</a><p style="font-size:13px">Opening WhatsApp in a moment… Please keep a screenshot of this page.</p>':'<p>Webinar details will be shared on your email and phone.</p>');
  show(box);
- if(settings.whatsappGroup)setTimeout(()=>{location.href=settings.whatsappGroup},3500);
+ if(link)setTimeout(()=>{location.href=link},3500);
 }
 form.onsubmit=e=>{
  e.preventDefault();
@@ -346,7 +373,7 @@ form.onsubmit=e=>{
    name:'Yog Mantra',description:'Spiritual Awakening webinar – seat booking',
    prefill:{name,email,contact:'+91'+phone},notes:{name,email,phone,event:'Spiritual Awakening webinar'},
    theme:{color:'#490f48'},
-   handler:res=>{payBtn.disabled=false;form.reset();out.textContent='Payment successful! Your seat is reserved.';paid(name,res.razorpay_payment_id)},
+   handler:async res=>{form.reset();out.textContent='Payment successful! Getting your batch details…';const batch=await pickBatch();payBtn.disabled=false;out.textContent='Payment successful! Your seat is reserved.';paid(name,res.razorpay_payment_id,batch)},
    modal:{ondismiss:()=>{payBtn.disabled=false;out.textContent='Payment cancelled. You can try again.'}}
   });
   rz.on('payment.failed',r=>{payBtn.disabled=false;out.textContent='Payment failed: '+((r.error&&r.error.description)||'please try again.')});
