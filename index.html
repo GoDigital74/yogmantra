@@ -8,7 +8,7 @@
 // Public settings only. Never put secret keys here.
 const settings = {
   // Use a reusable fixed ₹48 Razorpay Payment Page on the client's host.
-  paymentPage: '',
+  paymentPage: 'https://rzp.io/rzp/yogmantra-awakening',
   // Razorpay live Key ID (public) and the WhatsApp group shown after payment
   razorpayKey: 'rzp_live_SV2ixZNiBzFkCN',
   amount: 48,
@@ -365,6 +365,13 @@ form.onsubmit=e=>{
  e.preventDefault();
  if(!form.checkValidity())return form.reportValidity();
  const name=$('#fullname').value.trim(),email=$('#email').value.trim(),phone=$('#phone').value.trim();
+ if(settings.paymentPage){
+  payBtn.disabled=true;out.textContent='Opening secure payment…';
+  if(window.fbq)fbq('track','InitiateCheckout',{value:settings.amount,currency:'INR',content_name:'Spiritual Awakening webinar'});
+  setTimeout(()=>{location.href=settings.paymentPage},300);
+  setTimeout(()=>{payBtn.disabled=false},4000);
+  return;
+ }
  if(!settings.razorpayKey){out.textContent='Online booking opens shortly. Please try again soon.';return}
  payBtn.disabled=true;out.textContent='Opening secure payment…';
  if(window.fbq)fbq('track','InitiateCheckout',{value:settings.amount,currency:'INR',content_name:'Spiritual Awakening webinar'});
