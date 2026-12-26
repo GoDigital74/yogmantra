@@ -374,7 +374,13 @@ form.onsubmit=e=>{
    fbq('track','Lead',{content_name:'Spiritual Awakening webinar'});
    fbq('track','InitiateCheckout',{value:settings.amount,currency:'INR',content_name:'Spiritual Awakening webinar'});
   }
-  setTimeout(()=>{location.href=settings.paymentPage},300);
+  try{
+   const fd=new URLSearchParams({'entry.1714309745':name,'entry.1962518416':email,'entry.2003453560':'+91'+phone,'entry.240612842':'Clicked Pay - yogmantra.info'});
+   const u='https://docs.google.com/forms/d/e/1FAIpQLSdUtgf2V4Ut8shR8knk4jtM5JaTqKdbymiQM_7gi_dShS7K1Q/formResponse';
+   const b=new Blob([fd.toString()],{type:'application/x-www-form-urlencoded'});
+   if(!(navigator.sendBeacon&&navigator.sendBeacon(u,b)))fetch(u,{method:'POST',mode:'no-cors',keepalive:true,body:fd});
+  }catch(err){}
+  setTimeout(()=>{location.href=settings.paymentPage},400);
   setTimeout(()=>{payBtn.disabled=false},4000);
   return;
  }
