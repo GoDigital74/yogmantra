@@ -369,7 +369,11 @@ form.onsubmit=e=>{
  const name=$('#fullname').value.trim(),email=$('#email').value.trim(),phone=$('#phone').value.trim();
  if(settings.paymentPage){
   payBtn.disabled=true;out.textContent='Opening secure payment…';
-  if(window.fbq)fbq('track','InitiateCheckout',{value:settings.amount,currency:'INR',content_name:'Spiritual Awakening webinar'});
+  if(window.fbq){
+   fbq('init','1337789851845525',{em:email.toLowerCase(),ph:'91'+phone,fn:name.split(' ')[0].toLowerCase()});
+   fbq('track','Lead',{content_name:'Spiritual Awakening webinar'});
+   fbq('track','InitiateCheckout',{value:settings.amount,currency:'INR',content_name:'Spiritual Awakening webinar'});
+  }
   setTimeout(()=>{location.href=settings.paymentPage},300);
   setTimeout(()=>{payBtn.disabled=false},4000);
   return;
