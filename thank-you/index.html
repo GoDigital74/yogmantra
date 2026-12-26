@@ -47,15 +47,8 @@ a.home{color:var(--plum);font-weight:bold}
 </main>
 <script>
 {
- const WHATSAPP='https://chat.whatsapp.com/FyY0RzYwZyIHv7KveX2022', AMOUNT=48;
- const q=new URLSearchParams(location.search);
- const payId=q.get('razorpay_payment_id')||q.get('payment_id')||'';
- // count each payment once (refreshing this page will not add another Purchase)
- let seen=false;try{seen=!!payId&&localStorage.getItem('ym_paid_'+payId)}catch(e){}
- if(window.fbq&&!seen){
-  fbq('track','Purchase',{value:AMOUNT,currency:'INR',content_name:'Spiritual Awakening webinar'},payId?{eventID:payId}:undefined);
-  try{payId&&localStorage.setItem('ym_paid_'+payId,'1')}catch(e){}
- }
+ const WHATSAPP='https://chat.whatsapp.com/FyY0RzYwZyIHv7KveX2022';
+ // Purchase is now sent by the Razorpay Payment Page itself (only on real payments)
  setTimeout(()=>{location.href=WHATSAPP},3500);
 }
 </script>
