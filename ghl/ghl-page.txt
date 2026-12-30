@@ -389,3 +389,7 @@ form.onsubmit=e=>{
    fbq('track','InitiateCheckout',{value:48,currency:'INR',content_name:'Spiritual Awakening webinar'});}
  }catch(err){}});})();
 </script>
+<script>
+// make GHL wrappers full-width with no padding around this page
+(function(){var el=document.getElementById('ym-root');while(el&&(el=el.parentElement)&&el!==document.body){el.style.padding='0';el.style.maxWidth='none';el.style.width='100%';el.style.marginLeft='0';el.style.marginRight='0';}})();
+</script>
