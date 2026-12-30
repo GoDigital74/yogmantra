@@ -170,6 +170,8 @@ dialog img{display:block;width:100%;max-height:78vh;object-fit:contain}
 </style>
 <style>
 #book.bookcard iframe{display:block;margin:6px 0 4px}
+#book .paynote,#book .paynote b,#book .paynote a{font-family:Arial,Helvetica,sans-serif!important;font-size:13.5px!important;line-height:1.45!important}
+#book .trust svg,#book .slot svg,.when svg{width:16px!important;height:16px!important;flex:0 0 16px}
 .c-custom-code,.custom-code-container{padding:0!important}
 </style>
 <header>Reserve your seat for ₹48</header>
